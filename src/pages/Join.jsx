@@ -17,13 +17,13 @@ export default function Join({ onJoined, session }) {
 
   return (
     <main className="narrow">
-      <h1>Join your school</h1>
-      <p className="lede">Enter the school code from your instructor. You only need to do this once.</p>
+      <h1>Join the league</h1>
+      <p className="lede">Any ATA student in Indiana can join, whatever school they train at. Enter the league code from your instructor or a teammate. You only need to do this once.</p>
       <form onSubmit={join} className="stack">
-        <Field label="Your name" hint="Shown to your school’s admins, e.g. “Jamie Smith (Ava’s mom)”.">
+        <Field label="Your name" hint="Shown to the league’s admins, e.g. “Jamie Smith (Ava’s mom)”.">
           <input required value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
         </Field>
-        <Field label="School code">
+        <Field label="League code">
           <input required value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} maxLength={6}
             autoCapitalize="characters" className="code-input" />
         </Field>

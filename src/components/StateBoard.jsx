@@ -50,7 +50,7 @@ export default function StateBoard({ data, me }) {
       <p className="muted small">
         ATA’s official {STATE_NAMES[state] || state} standings for the {latest?.replace('-', '–')} season
         {updated ? `, as of ${new Date(updated).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}` : ''}.
-        {' '}Your school’s students are highlighted; ★ marks divisions they’re ranked in.
+        {' '}Fighters using the app are highlighted; ★ marks divisions they’re ranked in.
       </p>
       {list.length === 0 ? (
         <div className="empty"><p>No one is ranked in {division ? division.label : 'this division'} yet.</p></div>
@@ -65,7 +65,7 @@ export default function StateBoard({ data, me }) {
                 <span className="board-name">
                   <b>{r.name}</b>
                   <span className="muted">
-                    {ours && <span className="title-chip small-chip">{data.org.name}</span>}
+                    {ours && <span className="title-chip small-chip">{ours.school || 'In the app'}</span>}
                     {r.city}
                   </span>
                 </span>

@@ -33,8 +33,11 @@ export default function Home({ data, params, reload, isAdmin }) {
   const divKey = divChoice ?? myDivision?.key ?? 'all';
   const division = divisions.find((d) => d.key === divKey);
 
+  const [onlyMySchool, setOnlyMySchool] = useState(false);
+  const mySchool = (me?.school || '').trim().toLowerCase();
   const students = useMemo(() => data.competitors.filter((c) => !c.is_placeholder)
-    .filter((c) => divKey === 'all' || divisionOf(c, thisSeason)?.key === divKey), [data, divKey, thisSeason]);
+    .filter((c) => !onlyMySchool || !mySchool || (c.school || '').trim().toLowerCase() === mySchool)
+    .filter((c) => divKey === 'all' || divisionOf(c, thisSeason)?.key === divKey), [data, divKey, thisSeason, onlyMySchool, mySchool]);
 
   const rows = useMemo(() => {
     if (board === 'competitive') {
@@ -99,6 +102,10 @@ export default function Home({ data, params, reload, isAdmin }) {
         {board === 'state' && <StateBoard data={data} me={me} />}
         {board !== 'state' && <>
         <div className="filters">
+          {mySchool && (
+            <Segmented label="Who" value={onlyMySchool ? 'mine' : 'all'} onChange={(v) => setOnlyMySchool(v === 'mine')}
+              options={[['all', 'Everyone'], ['mine', me.school]]} />
+          )}
           {board === 'competitive' && (
             <Segmented label="Event" value={discipline} onChange={setDiscipline} options={[['sparring', 'Sparring'], ['combat', 'Combat'], ['class', 'Class']]} />
           )}
@@ -140,7 +147,7 @@ export default function Home({ data, params, reload, isAdmin }) {
                       <span className="muted">
                         {row.c.is_demo && <span className="demo-chip small-chip">Demo</span>}
                         {title && <span className="title-chip small-chip">{title}</span>}
-                        {[divKey === 'all' && divisionOf(row.c, thisSeason)?.label, divKey !== 'all' && row.c.belt,
+                        {[row.c.school, divKey === 'all' && divisionOf(row.c, thisSeason)?.label, divKey !== 'all' && row.c.belt,
                           row.tier && TIER_NAMES[row.tier]].filter(Boolean).join(', ')}
                       </span>
                     </span>

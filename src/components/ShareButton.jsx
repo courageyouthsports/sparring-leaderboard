@@ -23,7 +23,7 @@ function facts(data, c) {
     discipline: best ? DISCIPLINES[best.d].toLowerCase() : null,
     record: rec ? `${rec.wins}–${rec.losses}` : null,
     last: last ? { place: last.placement, name: last.tournament.name, discipline: DISCIPLINES[last.discipline].toLowerCase(), team: last.team } : null,
-    school: data.org.name,
+    school: c.school || data.org.name,
   };
 }
 

@@ -73,7 +73,7 @@ export default function MatchRow({ n, m, cap, team, data, self, onChange, onRemo
           {!m.opponent_id && (
             <button type="button" className="link" onClick={() => {
               const [first, ...rest] = m.query.trim().split(/\s+/);
-              onChange({ newOpp: true, opponent: { ...m.opponent, first_name: first || '', last_name: rest.join(' '), school: classMode ? data.org.name : m.opponent.school } });
+              onChange({ newOpp: true, opponent: { ...m.opponent, first_name: first || '', last_name: rest.join(' '), school: classMode ? (data.competitors.find((c) => c.id === self)?.school || '') : m.opponent.school } });
             }}>{classMode ? 'Not in the app yet? Add their name' : 'Not listed? Add a new opponent'}</button>
           )}
         </div>

@@ -39,7 +39,7 @@ export default function MyCompetitors({ data, reload }) {
 function CompetitorForm({ data, competitor, onDone, onCancel }) {
   const c = competitor;
   const [f, setF] = useState({
-    first_name: c?.first_name || '', last_name: c?.last_name || '', school: c?.school || data.org.name,
+    first_name: c?.first_name || '', last_name: c?.last_name || '', school: c?.school || '',
     state: c?.state || 'IN', gender: c?.gender || '', birth_year: c?.birth_year || '', belt: c?.belt || '',
     leadership: c?.leadership || false, ata_number: c ? data.ataNumbers.get(c.id) || '' : '',
   });
@@ -71,7 +71,7 @@ function CompetitorForm({ data, competitor, onDone, onCancel }) {
       <div className="grid2">
         <Field label="First name"><input required value={f.first_name} onChange={(e) => set({ first_name: e.target.value })} /></Field>
         <Field label="Last name"><input required value={f.last_name} onChange={(e) => set({ last_name: e.target.value })} /></Field>
-        <Field label="ATA number" hint="Kept private: only you and the school’s admins can see it.">
+        <Field label="ATA number" hint="Kept private: only you and the league’s admins can see it.">
           <input required value={f.ata_number} onChange={(e) => set({ ata_number: e.target.value })} autoComplete="off" />
         </Field>
         <Field label="Belt">
@@ -88,7 +88,10 @@ function CompetitorForm({ data, competitor, onDone, onCancel }) {
             <option value="">Choose…</option><option value="M">Boys / men</option><option value="F">Girls / women</option>
           </select>
         </Field>
-        <Field label="School"><input value={f.school} onChange={(e) => set({ school: e.target.value })} /></Field>
+        <Field label="School" hint="The school they train at.">
+          <input required list="schools" value={f.school} onChange={(e) => set({ school: e.target.value })} />
+          <datalist id="schools">{[...new Set(data.competitors.filter((x) => !x.is_placeholder && x.school).map((x) => x.school))].sort().map((s) => <option key={s} value={s} />)}</datalist>
+        </Field>
         <Field label="State"><input value={f.state} maxLength={2} onChange={(e) => set({ state: e.target.value.toUpperCase() })} /></Field>
       </div>
       <label className="check"><input type="checkbox" checked={f.leadership} onChange={(e) => set({ leadership: e.target.checked })} />

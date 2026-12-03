@@ -27,8 +27,8 @@ export default function Admin({ data, reload, session }) {
       <ErrorNote error={error} />
 
       <section className="card">
-        <h2>School code</h2>
-        <p>Families join with this code after signing in:</p>
+        <h2>League code</h2>
+        <p>Anyone in the league joins with this code after signing in, whatever school they train at:</p>
         <p className="join-code">{data.org.join_code}</p>
       </section>
 
