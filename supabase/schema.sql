@@ -397,9 +397,9 @@ begin
 
   delete from ratings where competitor_id in (select id from competitors where org_id = p_org);
   insert into ratings (competitor_id, discipline, rating, peak, matches, wins, seeded)
-    select r.cid, r.disc, round(r.rating, 1), round(r.peak, 1), r.n, r.w,
-           (case r.disc when 'sparring' then c.seed_sparring when 'combat' then c.seed_combat end) is not null
-    from _r r join competitors c on c.id = r.cid;
+    select rr.cid, rr.disc, round(rr.rating, 1), round(rr.peak, 1), rr.n, rr.w,
+           (case rr.disc when 'sparring' then c.seed_sparring when 'combat' then c.seed_combat end) is not null
+    from _r rr join competitors c on c.id = rr.cid;
 end;
 $$;
 
