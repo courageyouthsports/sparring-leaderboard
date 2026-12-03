@@ -382,6 +382,16 @@ begin
     and cy.competitor_id = x.opponent_id and y.opponent_id = cx.competitor_id
     and y.my_score = x.opp_score and y.opp_score = x.my_score;
 
+  -- State-ranked students with no logged matches yet still get their head-start rating,
+  -- so they show on the leaderboard right away (as Untested until they log matches).
+  insert into _r
+    select c.id, d.disc, start_rating(c.id, d.disc), 0, 0, start_rating(c.id, d.disc)
+    from competitors c
+    cross join (values ('sparring'), ('combat')) d(disc)
+    where c.org_id = p_org
+      and (case d.disc when 'sparring' then c.seed_sparring else c.seed_combat end) is not null
+  on conflict do nothing;
+
   delete from ratings where competitor_id in (select id from competitors where org_id = p_org);
   insert into ratings (competitor_id, discipline, rating, peak, matches, wins)
     select cid, disc, round(rating, 1), round(peak, 1), n, w from _r;
