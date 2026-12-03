@@ -19,6 +19,10 @@ export default function Profile({ data, id, reload, isAdmin, isApprover, params 
 
   const canManage = data.myCompetitorIds.has(id) || isAdmin;
   const mine = data.myCompetitorIds.has(id);
+  // Everyone sees rankings; only the student's own school (and admins/instructors) see the full profile.
+  const norm = (x) => (x || '').trim().toLowerCase();
+  const mySchools = new Set([...data.myCompetitorIds].map((x) => norm(data.competitorById.get(x)?.school)).filter(Boolean));
+  const fullView = mine || isApprover || (norm(c.school) && mySchools.has(norm(c.school)));
   const completions = completionsOf(data, id);
   const weekly = weeklyDone(data, id);
   const season = seasonYear(todayStr());
@@ -50,6 +54,11 @@ export default function Profile({ data, id, reload, isAdmin, isApprover, params 
       </section>
 
       <Achievements data={data} c={c} canManage={canManage} canAward={isApprover} reload={reload} />
+
+      {!fullView && (
+        <p className="note">{c.first_name}’s results, match history and classes are only shown to {c.school || 'their school'}.</p>
+      )}
+      {fullView && <>
 
       <section>
         <h2>ATA points, {seasonLabel(season)} season</h2>
@@ -138,6 +147,7 @@ export default function Profile({ data, id, reload, isAdmin, isApprover, params 
         )}
       </section>
       <ClassHistory data={data} id={id} canManage={canManage} reload={reload} />
+      </>}
     </>
   );
 }
