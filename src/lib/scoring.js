@@ -82,7 +82,8 @@ export function nextTier(value, tiers) {
 export const xpTier = (xp) => tierFor(xp, XP_TIERS);
 export const ratingTier = (rating) => tierFor(rating ?? 1000, RATING_TIERS);
 // Skill tier for a ratings row: Untested until enough matches, then by rating.
-export const skillTier = (r) => (!r || r.matches < PROVISIONAL_MATCHES ? UNTESTED : ratingTier(Number(r.rating)));
+export const isProvisional = (r) => !r || (!r.seeded && r.matches < PROVISIONAL_MATCHES);
+export const skillTier = (r) => (isProvisional(r) ? UNTESTED : ratingTier(Number(r.rating)));
 
 // ---- ATA ranking points ----------------------------------------------------
 

@@ -173,6 +173,8 @@ create table if not exists public.ratings (
 
 alter table public.ratings drop constraint if exists ratings_discipline_check;
 alter table public.ratings add constraint ratings_discipline_check check (discipline in ('sparring', 'combat', 'class'));
+-- true when the starting rating came from state standings: they count as ranked before logging 3 matches.
+alter table public.ratings add column if not exists seeded boolean not null default false;
 
 -- ---------------------------------------------------------------------------
 -- Helpers
@@ -382,19 +384,22 @@ begin
     and cy.competitor_id = x.opponent_id and y.opponent_id = cx.competitor_id
     and y.my_score = x.opp_score and y.opp_score = x.my_score;
 
-  -- State-ranked students with no logged matches yet still get their head-start rating,
-  -- so they show on the leaderboard right away (as Untested until they log matches).
+  -- Everyone starts with a rating, even before logging a match: state-ranked students at their
+  -- head start (and they count as ranked right away), everyone else at 1000 (Untested until 3 matches).
   insert into _r
     select c.id, d.disc, start_rating(c.id, d.disc), 0, 0, start_rating(c.id, d.disc)
     from competitors c
     cross join (values ('sparring'), ('combat')) d(disc)
     where c.org_id = p_org
-      and (case d.disc when 'sparring' then c.seed_sparring else c.seed_combat end) is not null
+      and (not c.is_placeholder
+           or (case d.disc when 'sparring' then c.seed_sparring else c.seed_combat end) is not null)
   on conflict do nothing;
 
   delete from ratings where competitor_id in (select id from competitors where org_id = p_org);
-  insert into ratings (competitor_id, discipline, rating, peak, matches, wins)
-    select cid, disc, round(rating, 1), round(peak, 1), n, w from _r;
+  insert into ratings (competitor_id, discipline, rating, peak, matches, wins, seeded)
+    select r.cid, r.disc, round(r.rating, 1), round(r.peak, 1), r.n, r.w,
+           (case r.disc when 'sparring' then c.seed_sparring when 'combat' then c.seed_combat end) is not null
+    from _r r join competitors c on c.id = r.cid;
 end;
 $$;
 

@@ -1,5 +1,5 @@
 import { DISCIPLINES, PROVISIONAL_MATCHES, RATING_TIERS, TIER_NAMES, XP_TIERS } from '../config.js';
-import { fullName, nextTier, ratingOf, skillTier, seasonYear, todayStr, weeklyDone, xpFor, xpTier } from '../lib/scoring.js';
+import { fullName, isProvisional, nextTier, ratingOf, skillTier, seasonYear, todayStr, weeklyDone, xpFor, xpTier } from '../lib/scoring.js';
 import { displayTitle } from '../lib/achievements.js';
 import { divisionOf } from '../lib/divisions.js';
 import { Emblem } from './ui.jsx';
@@ -55,7 +55,7 @@ export default function MeCard({ data, c, link = true }) {
             <b className="rank-tier">{TIER_NAMES[rt.id]}</b>
             <span className="rank-num">
               {best ? `${Math.round(rating)} ${DISCIPLINES[best.d].toLowerCase()}` : 'No matches yet'}
-              {best && best.r.matches < PROVISIONAL_MATCHES ? `, ${PROVISIONAL_MATCHES - best.r.matches} more to be ranked` : ''}
+              {best && isProvisional(best.r) ? `, ${PROVISIONAL_MATCHES - best.r.matches} more to be ranked` : ''}
             </span>
             {(ratings.length > 1 || classRating) && (
               <span className="rank-next">{[...ratings, ...(classRating ? [{ d: 'class', r: classRating }] : [])]

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
-import { PROVISIONAL_MATCHES, TIER_NAMES } from '../config.js';
+import { TIER_NAMES } from '../config.js';
 import {
-  fullName, ratingOf, skillTier, recordOf, seasonLabel, seasonPoints, seasonYear, todayStr, weeklyDone, xpFor, xpTier,
+  fullName, isProvisional, ratingOf, skillTier, recordOf, seasonLabel, seasonPoints, seasonYear, todayStr, weeklyDone, xpFor, xpTier,
 } from '../lib/scoring.js';
 import { displayTitle } from '../lib/achievements.js';
 import { divisionOf, divisionsPresent } from '../lib/divisions.js';
@@ -43,7 +43,7 @@ export default function Home({ data, params, reload, isAdmin }) {
           const rec = recordOf(data, c.id, discipline);
           return {
             c, value: Number(r.rating), display: Math.round(r.rating), tier: skillTier(r).id,
-            provisional: r.matches < PROVISIONAL_MATCHES, sub: `${rec.wins}–${rec.losses}`,
+            provisional: isProvisional(r), sub: `${rec.wins}–${rec.losses}`,
           };
         })
         .sort((a, b) => (a.provisional - b.provisional) || b.value - a.value);
